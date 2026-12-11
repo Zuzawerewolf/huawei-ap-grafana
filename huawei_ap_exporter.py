@@ -206,17 +206,17 @@ def base_labels(ap):
 
 
 def add_flags(metrics, base, led_on, ssh_on):
-    metrics.add("huawei_ap_led_on", "1 se o LED do AP esta aceso", base, led_on)
-    metrics.add("huawei_ap_ssh_up", "1 se o SSH do AP esta habilitado", base, ssh_on)
+    metrics.add("huawei_ap_led_on", "1 se o LED do AP está aceso", base, led_on)
+    metrics.add("huawei_ap_ssh_up", "1 se o SSH do AP está habilitado", base, ssh_on)
 
 
 def add_uplink(metrics, base, iface, up, speed_mbps, rx_bytes, tx_bytes, rx_err, tx_err, crc):
     labels = base + [("interface", iface)]
-    metrics.add("huawei_ap_uplink_up", "1 se a porta de uplink esta com link", labels, up)
+    metrics.add("huawei_ap_uplink_up", "1 se a porta de uplink está com link", labels, up)
     metrics.add("huawei_ap_uplink_speed_mbps", "Velocidade negociada da porta de uplink", labels, speed_mbps)
     metrics.add("huawei_ap_uplink_receive_bytes_total", "Bytes recebidos na porta de uplink", labels, rx_bytes, "counter")
     metrics.add("huawei_ap_uplink_transmit_bytes_total", "Bytes enviados na porta de uplink", labels, tx_bytes, "counter")
-    metrics.add("huawei_ap_uplink_receive_errors_total", "Erros de recepcao na porta de uplink", labels, rx_err, "counter")
+    metrics.add("huawei_ap_uplink_receive_errors_total", "Erros de recepção na porta de uplink", labels, rx_err, "counter")
     metrics.add("huawei_ap_uplink_transmit_errors_total", "Erros de envio na porta de uplink", labels, tx_err, "counter")
     metrics.add("huawei_ap_uplink_crc_errors_total", "Erros de CRC na porta de uplink", labels, crc, "counter")
 
@@ -241,13 +241,13 @@ def parse_vrp(ap, out, metrics, extra):
             continue
         band, channel, bw, power, max_power, clients, util, inter = m.groups()
         labels = base + [("band", band)]
-        metrics.add("huawei_radio_channel", "Canal do radio", labels, channel)
+        metrics.add("huawei_radio_channel", "Canal do rádio", labels, channel)
         metrics.add("huawei_radio_bandwidth_mhz", "Largura do canal em MHz", labels, bw)
         metrics.add("huawei_radio_power_dbm", "EIRP atual em dBm", labels, power)
-        metrics.add("huawei_radio_max_power_dbm", "EIRP maximo do radio em dBm", labels, max_power)
-        metrics.add("huawei_radio_clients", "Clientes associados no radio", labels, clients)
-        metrics.add("huawei_radio_utilization_percent", "Ocupacao do canal", labels, util)
-        metrics.add("huawei_radio_interference_percent", "Interferencia co-canal", labels, inter)
+        metrics.add("huawei_radio_max_power_dbm", "EIRP máximo do rádio em dBm", labels, max_power)
+        metrics.add("huawei_radio_clients", "Clientes associados no rádio", labels, clients)
+        metrics.add("huawei_radio_utilization_percent", "Ocupação do canal", labels, util)
+        metrics.add("huawei_radio_interference_percent", "Interferência co-canal", labels, inter)
 
     for line in out.get("display station all", "").splitlines():
         parts = line.split()
@@ -267,8 +267,8 @@ def parse_vrp(ap, out, metrics, extra):
         if m:
             rfid, _bssid, status, sta, ssid = m.groups()
             labels = base + [("radio", rfid), ("ssid", ssid)]
-            metrics.add("huawei_vap_up", "1 se o SSID esta no ar nesse radio", labels, 1 if status == "ON" else 0)
-            metrics.add("huawei_vap_clients", "Clientes no SSID nesse radio", labels, sta)
+            metrics.add("huawei_vap_up", "1 se o SSID está no ar nesse rádio", labels, 1 if status == "ON" else 0)
+            metrics.add("huawei_vap_clients", "Clientes no SSID nesse rádio", labels, sta)
 
     version = out.get("display version", "")
     m = re.search(r"uptime is (\d+) weeks?, (\d+) days?, (\d+) hours?, (\d+) minutes?", version)
@@ -277,7 +277,7 @@ def parse_vrp(ap, out, metrics, extra):
         metrics.add("huawei_ap_uptime_seconds", "Tempo ligado do AP", base, ((w * 7 + d) * 24 + h) * 3600 + mi * 60)
     m = re.search(r"Version \S+ \(([^)]+)\)", version)
     if m:
-        metrics.add("huawei_ap_info", "Versao do firmware", base + [("version", m.group(1))], 1)
+        metrics.add("huawei_ap_info", "Versão do firmware", base + [("version", m.group(1))], 1)
 
     health = out.get("display health", "")
     for m in re.finditer(r"^\s*\d+\s+-\s+\d+\s+(\S+)\s+(\S+)\s+-?\d+\s+-?\d+\s+(-?\d+)\s*$", health, re.M):
@@ -287,7 +287,7 @@ def parse_vrp(ap, out, metrics, extra):
         metrics.add("huawei_ap_cpu_percent", "Uso de CPU", base, m.group(1))
     m = re.search(r"^\s*0\s+\d+\s+\d+\s+(\d+)\s*%\s+\d+\s*%\s*$", health, re.M)
     if m:
-        metrics.add("huawei_ap_memory_percent", "Uso de memoria", base, m.group(1))
+        metrics.add("huawei_ap_memory_percent", "Uso de memória", base, m.group(1))
     for m in re.finditer(r"^\s*0\s+(\w+):\s+\d+\s+\d+\s+(\d+)\s*%", health, re.M):
         metrics.add("huawei_ap_storage_percent", "Uso da flash", base + [("partition", m.group(1))], m.group(2))
 
@@ -332,23 +332,23 @@ def parse_mdcli(ap, out, metrics, extra):
 
     for r in radios:
         labels = base + [("band", BAND.get(r.get("frequency-band"), str(r.get("frequency-band"))))]
-        metrics.add("huawei_radio_channel", "Canal do radio", labels, r.get("channel"))
+        metrics.add("huawei_radio_channel", "Canal do rádio", labels, r.get("channel"))
         metrics.add("huawei_radio_bandwidth_mhz", "Largura do canal em MHz", labels, BW.get(r.get("bandwidth")))
         metrics.add("huawei_radio_power_dbm", "EIRP atual em dBm", labels, r.get("power"))
-        metrics.add("huawei_radio_max_power_dbm", "EIRP maximo do radio em dBm", labels, r.get("max-txpower"))
-        metrics.add("huawei_radio_clients", "Clientes associados no radio", labels, r.get("conneted-terminals"))
-        metrics.add("huawei_radio_utilization_percent", "Ocupacao do canal", labels, r.get("channel-utilization"))
-        metrics.add("huawei_radio_rx_utilization_percent", "Parte da ocupacao recebendo", labels, r.get("rx-utilization"))
-        metrics.add("huawei_radio_tx_utilization_percent", "Parte da ocupacao transmitindo", labels, r.get("tx-utilization"))
-        metrics.add("huawei_radio_interference_percent", "Interferencia no canal", labels, r.get("interference-ratio"))
-        metrics.add("huawei_radio_adjacent_interference_percent", "Interferencia de canal adjacente", labels, r.get("adjacent-interference"))
-        metrics.add("huawei_radio_noise_dbm", "Piso de ruido em dBm", labels, r.get("noise-intensity"))
-        metrics.add("huawei_radio_retrans_percent", "Retransmissao no radio", labels, r.get("retrans-rate"))
-        metrics.add("huawei_radio_packet_loss_percent", "Perda de pacote no radio", labels, r.get("packet-loss-rate"))
-        metrics.add("huawei_radio_up_bps", "Trafego clientes para o AP em bits/s", labels, r.get("upward-speed"))
-        metrics.add("huawei_radio_down_bps", "Trafego AP para clientes em bits/s", labels, r.get("downward-speed"))
-        metrics.add("huawei_radio_crc_error_ppdu", "PPDUs com erro de CRC no ultimo intervalo", labels, r.get("crc-err-ppdu-num"))
-        metrics.add("huawei_radio_spatial_streams", "Fluxos espaciais (NSS) do radio", labels, r.get("nss"))
+        metrics.add("huawei_radio_max_power_dbm", "EIRP máximo do rádio em dBm", labels, r.get("max-txpower"))
+        metrics.add("huawei_radio_clients", "Clientes associados no rádio", labels, r.get("conneted-terminals"))
+        metrics.add("huawei_radio_utilization_percent", "Ocupação do canal", labels, r.get("channel-utilization"))
+        metrics.add("huawei_radio_rx_utilization_percent", "Parte da ocupação recebendo", labels, r.get("rx-utilization"))
+        metrics.add("huawei_radio_tx_utilization_percent", "Parte da ocupação transmitindo", labels, r.get("tx-utilization"))
+        metrics.add("huawei_radio_interference_percent", "Interferência no canal", labels, r.get("interference-ratio"))
+        metrics.add("huawei_radio_adjacent_interference_percent", "Interferência de canal adjacente", labels, r.get("adjacent-interference"))
+        metrics.add("huawei_radio_noise_dbm", "Piso de ruído em dBm", labels, r.get("noise-intensity"))
+        metrics.add("huawei_radio_retrans_percent", "Retransmissão no rádio", labels, r.get("retrans-rate"))
+        metrics.add("huawei_radio_packet_loss_percent", "Perda de pacote no rádio", labels, r.get("packet-loss-rate"))
+        metrics.add("huawei_radio_up_bps", "Tráfego clientes para o AP em bits/s", labels, r.get("upward-speed"))
+        metrics.add("huawei_radio_down_bps", "Tráfego AP para clientes em bits/s", labels, r.get("downward-speed"))
+        metrics.add("huawei_radio_crc_error_ppdu", "PPDUs com erro de CRC no último intervalo", labels, r.get("crc-err-ppdu-num"))
+        metrics.add("huawei_radio_spatial_streams", "Fluxos espaciais (NSS) do rádio", labels, r.get("nss"))
 
     for s in json_after(out.get("display wifi-sta/wifi-sta-statistics/", "")).get("wifi-sta-statistic") or []:
         account = str(s.get("account") or "")
@@ -365,12 +365,12 @@ def parse_mdcli(ap, out, metrics, extra):
         metrics.add("huawei_sta_link_mbps", "Taxa do link do cliente", labels, s.get("uplink-speed"))
         metrics.add("huawei_sta_mcs", "MCS em uso", labels, s.get("mcs"))
         metrics.add("huawei_sta_spatial_streams", "Fluxos espaciais (NSS) do cliente", labels, s.get("maximum-nss"))
-        metrics.add("huawei_sta_delay_ms", "Atraso medio do cliente", labels, s.get("delay"))
+        metrics.add("huawei_sta_delay_ms", "Atraso médio do cliente", labels, s.get("delay"))
         metrics.add("huawei_sta_max_delay_ms", "Maior atraso do cliente no intervalo", labels, s.get("max-delay"))
-        metrics.add("huawei_sta_retrans_percent", "Retransmissao do cliente", labels, s.get("retrans-rate"))
+        metrics.add("huawei_sta_retrans_percent", "Retransmissão do cliente", labels, s.get("retrans-rate"))
         metrics.add("huawei_sta_packet_loss_percent", "Perda de pacote do cliente", labels, s.get("packet-loss-rate"))
-        metrics.add("huawei_sta_up_kbps", "Trafego do cliente para o AP em kbit/s", labels, s.get("upward-speed"))
-        metrics.add("huawei_sta_down_kbps", "Trafego do AP para o cliente em kbit/s", labels, s.get("downward-speed"))
+        metrics.add("huawei_sta_up_kbps", "Tráfego do cliente para o AP em kbit/s", labels, s.get("upward-speed"))
+        metrics.add("huawei_sta_down_kbps", "Tráfego do AP para o cliente em kbit/s", labels, s.get("downward-speed"))
         metrics.add("huawei_sta_online_seconds", "Tempo conectado", labels, s.get("online-time"))
 
     text = out.get("display cpu-memory all", "")
@@ -379,7 +379,7 @@ def parse_mdcli(ap, out, metrics, extra):
         metrics.add("huawei_ap_cpu_percent", "Uso de CPU", base, m.group(1))
     m = re.search(r'"os-memory-usage":\s*(\d+)', text)
     if m:
-        metrics.add("huawei_ap_memory_percent", "Uso de memoria", base, m.group(1))
+        metrics.add("huawei_ap_memory_percent", "Uso de memória", base, m.group(1))
     for p in (json_after(text).get("board-storage-partition-infos") or {}).get("board-storage-partition-info") or []:
         metrics.add(
             "huawei_ap_storage_percent", "Uso da flash",
@@ -436,7 +436,7 @@ def collect(config, password):
             metrics.add("huawei_ap_up", "AP respondeu a coleta", base, 0)
             sys.stderr.write(f"{ap['name']}: {exc}\n")
         metrics.add("huawei_ap_scrape_seconds", "Tempo gasto lendo o AP", base, round(time.time() - started, 2))
-    metrics.add("huawei_ap_collect_timestamp_seconds", "Epoch da ultima coleta", [], int(time.time()))
+    metrics.add("huawei_ap_collect_timestamp_seconds", "Epoch da última coleta", [], int(time.time()))
     return metrics.text()
 
 
